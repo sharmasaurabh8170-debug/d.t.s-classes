@@ -1,9 +1,11 @@
 import "../../styles/dashboard-workspace.css";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import api from "../../services/api";
 import {
   Activity, ArrowRight, Award, BookOpen, CalendarCheck, CalendarDays,
-  ClipboardCheck, ClipboardList, CreditCard, FileText, GraduationCap,
-  Megaphone, ShieldCheck, Users, Wallet, Clock3, UserRound, Bell
+  ClipboardList, CreditCard, FileText, GraduationCap,
+  Megaphone, Users, Wallet, UserRound, Bell
 } from "lucide-react";
 
 const dashboards = {
@@ -134,6 +136,23 @@ function ModuleCard({ item, base }) {
 
 export default function DashboardView({ role, user }) {
   const data = dashboards[role] || dashboards.student;
+  const [liveStats, setLiveStats] = useState(null);
+  const [statsLoading, setStatsLoading] = useState(true);
+  const [statsError, setStatsError] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    setStatsLoading(true);
+    api.get("/dashboard/summary")
+      .then(({ data: response }) => {
+        if (active) setLiveStats(response.stats || []);
+      })
+      .catch((error) => {
+        if (active) setStatsError(error.response?.data?.message || "Dashboard summary is temporarily unavailable.");
+      })
+      .finally(() => { if (active) setStatsLoading(false); });
+    return () => { active = false; };
+  }, [role]);
   const base = role === "super_admin" ? "super-admin" : role;
   const firstName = user?.name?.trim().split(/\s+/)[0] || "there";
   const today = new Intl.DateTimeFormat("en-IN", {
@@ -150,19 +169,19 @@ export default function DashboardView({ role, user }) {
       <div className="workspace-today"><CalendarDays size={17}/><span>{today}</span></div>
     </section>
 
-    <section className="workspace-stat-grid" aria-label="Workspace summary">
-      {data.stats.map(([label, value, note, Icon]) => <article className="workspace-stat" key={label}>
-        <span className="workspace-stat-icon"><Icon size={20}/></span>
-        <span className="workspace-stat-label">{label}</span>
-        <strong>{value}</strong>
-        <small>{note}</small>
-      </article>)}
+    <section className="workspace-stat-grid" aria-label="Live workspace summary" aria-busy={statsLoading}>
+      {(liveStats || data.stats.map(([label, , note, Icon]) => ({ label, value: "—", note, icon: Icon?.displayName || "" }))).map((stat, index) => {
+        const fallback = data.stats[index] || data.stats[0];
+        const Icon = fallback[3];
+        return <article className="workspace-stat" key={stat.label}>
+          <span className="workspace-stat-icon"><Icon size={20}/></span>
+          <span className="workspace-stat-label">{stat.label}</span>
+          <strong>{statsLoading ? "…" : stat.value}</strong>
+          <small>{stat.note}</small>
+        </article>;
+      })}
     </section>
-
-    <div className="workspace-data-note">
-      <ShieldCheck size={17}/>
-      <span>Summary figures will appear here as verified records are added to the institute system. No sample figures are displayed.</span>
-    </div>
+    {statsError && <p className="workspace-stats-error" role="status">{statsError}</p>}
 
     <div className="workspace-sections">
       {data.groups.map((group) => <section className="workspace-section" key={group.title}>

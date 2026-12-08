@@ -9,6 +9,7 @@ import { env } from "./config/env.js";
 import authRoutes from "./routes/authRoutes.js";
 import userManagementRoutes from "./routes/userManagementRoutes.js";
 import healthRoutes from "./routes/healthRoutes.js";
+import dashboardRoutes from "./routes/dashboardRoutes.js";
 import { notFound, errorHandler } from "./middleware/errorHandler.js";
 
 const app = express();
@@ -31,6 +32,7 @@ app.use("/api/v1/auth", rateLimit({
 app.use("/api/v1/health", healthRoutes);
 app.use("/api/v1/auth", authRoutes);
 app.use("/api/v1/users", userManagementRoutes);
+app.use("/api/v1/dashboard", dashboardRoutes);
 app.use(notFound);
 app.use(errorHandler);
 

@@ -16,7 +16,7 @@ export const authenticate = asyncHandler(async (req, res, next) => {
     return res.status(401).json({ message: "Session expired. Please sign in again." });
   }
 
-  const user = await User.findById(payload.sub).select("name email phone role status");
+  const user = await User.findById(payload.sub).select("name email phone role status createdAt lastLoginAt");
   if (!user || user.status !== "active") {
     return res.status(401).json({ message: "Account is unavailable." });
   }
