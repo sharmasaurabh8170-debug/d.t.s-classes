@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 # Dependencies
 node_modules/
 **/node_modules/
@@ -15,14 +14,6 @@ server/dist/
 !.env.example
 
 # Logs
-=======
-
-node_modules/
-client/dist/
-server/.env
-client/.env
-.env
->>>>>>> 0b44148990851a4340e848bb4fab6cdaf5b9baee
 *.log
 npm-debug.log*
 yarn-debug.log*
@@ -30,7 +21,6 @@ pnpm-debug.log*
 
 # Operating system
 .DS_Store
-<<<<<<< HEAD
 Thumbs.db
 
 # Editors
@@ -39,6 +29,3 @@ Thumbs.db
 
 # Testing
 coverage/
-node_modules
-=======
->>>>>>> 0b44148990851a4340e848bb4fab6cdaf5b9baee
