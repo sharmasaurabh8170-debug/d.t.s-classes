@@ -1,15 +1,200 @@
 import mongoose from "mongoose";
 
+import Teacher from "../models/Teacher.js";
 import Student from "../models/Student.js";
 import User from "../models/User.js";
+import ClassBatch from "../models/ClassBatch.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 
 const escapeRegex = (value) =>
   value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-// GET ALL STUDENTS
+// VALIDATE BATCH ASSIGNMENT
+const validateBatchAssignment = async ({
+  batchId,
+  className,
+  section,
+  academicYear
+}) => {
+  if (!batchId) {
+    return { batch: null };
+  }
+
+  if (!mongoose.isValidObjectId(batchId)) {
+    return { error: "Invalid batch ID." };
+  }
+
+  const batch = await ClassBatch.findById(batchId);
+
+  if (!batch) {
+    return { error: "Selected batch does not exist." };
+  }
+
+  if (batch.status !== "active") {
+    return {
+      error: "Cannot assign a student to an inactive batch."
+    };
+  }
+
+  if (batch.className !== className) {
+    return {
+      error: "Student class does not match the selected batch."
+    };
+  }
+
+  if (batch.academicYear !== academicYear) {
+    return {
+      error: "Student academic year does not match the selected batch."
+    };
+  }
+
+  if ((batch.section || "") !== (section || "")) {
+    return {
+      error: "Student section does not match the selected batch."
+    };
+  }
+
+  return { batch: batch._id };
+};
+
+// GET STUDENTS BELONGING TO LOGGED-IN TEACHER
+export const getMyStudents = asyncHandler(async (req, res) => {
+  const page = Math.max(
+    1,
+    Number.parseInt(req.query.page, 10) || 1
+  );
+
+  const limit = Math.min(
+    100,
+    Math.max(1, Number.parseInt(req.query.limit, 10) || 20)
+  );
+
+  // Find the teacher profile.
+  const teacher = await Teacher.findOne({
+    user: req.user._id
+  }).select("assignments");
+
+  if (!teacher) {
+    return res.status(404).json({
+      message: "Teacher profile not found."
+    });
+  }
+
+  // Get assigned batch IDs.
+  const batchIds = teacher.assignments
+    .map(assignment => assignment.batch)
+    .filter(Boolean);
+
+  if (batchIds.length === 0) {
+    return res.json({
+      students: [],
+      batches: [],
+      pagination: {
+        page,
+        limit,
+        total: 0,
+        pages: 0
+      }
+    });
+  }
+
+  // Restrict the query to this teacher's assigned batches.
+  const filter = {
+    batch: { $in: batchIds },
+    enrollmentStatus: "active"
+  };
+
+  // Optional batch filter.
+  if (req.query.batchId) {
+    if (!mongoose.isValidObjectId(req.query.batchId)) {
+      return res.status(400).json({
+        message: "Invalid batch ID."
+      });
+    }
+
+    const isAssigned = batchIds.some(
+      id => id.toString() === req.query.batchId
+    );
+
+    if (!isAssigned) {
+      return res.status(403).json({
+        message: "You are not assigned to this batch."
+      });
+    }
+
+    filter.batch = req.query.batchId;
+  }
+
+  // Search by student name, email, phone or admission number.
+  if (req.query.search) {
+    const term = escapeRegex(
+      String(req.query.search).trim().slice(0, 80)
+    );
+
+    if (term) {
+      const userMatches = await User.find({
+        role: "student",
+        $or: [
+          { name: { $regex: term, $options: "i" } },
+          { email: { $regex: term, $options: "i" } },
+          { phone: { $regex: term, $options: "i" } }
+        ]
+      }).select("_id");
+
+      filter.$or = [
+        {
+          admissionNumber: {
+            $regex: term,
+            $options: "i"
+          }
+        },
+        {
+          user: {
+            $in: userMatches.map(user => user._id)
+          }
+        }
+      ];
+    }
+  }
+
+  // Fetch students, count and assigned batch details.
+  const [students, total, batches] = await Promise.all([
+    Student.find(filter)
+      .populate("user", "name email phone status")
+      .populate(
+        "batch",
+        "className batchName section academicYear status"
+      )
+      .sort({ createdAt: -1 })
+      .skip((page - 1) * limit)
+      .limit(limit),
+
+    Student.countDocuments(filter),
+
+    ClassBatch.find({
+      _id: { $in: batchIds }
+    }).select("className batchName section academicYear status")
+  ]);
+
+  res.json({
+    students,
+    batches,
+    pagination: {
+      page,
+      limit,
+      total,
+      pages: Math.ceil(total / limit)
+    }
+  });
+});
+
+// GET ALL STUDENTS - SUPER ADMIN
 export const getStudents = asyncHandler(async (req, res) => {
-  const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
+  const page = Math.max(
+    1,
+    Number.parseInt(req.query.page, 10) || 1
+  );
+
   const limit = Math.min(
     100,
     Math.max(1, Number.parseInt(req.query.limit, 10) || 20)
@@ -17,31 +202,69 @@ export const getStudents = asyncHandler(async (req, res) => {
 
   const filter = {};
 
-  if (req.query.className) filter.className = req.query.className;
-  if (req.query.status) filter.enrollmentStatus = req.query.status;
+  if (req.query.className) {
+    filter.className = req.query.className;
+  }
 
+  if (req.query.status) {
+    filter.enrollmentStatus = req.query.status;
+  }
+
+  // BATCH FILTER
+  if (req.query.batchId) {
+    if (req.query.batchId === "unassigned") {
+      filter.batch = null;
+    } else {
+      if (!mongoose.isValidObjectId(req.query.batchId)) {
+        return res.status(400).json({
+          message: "Invalid batch ID."
+        });
+      }
+
+      filter.batch = req.query.batchId;
+    }
+  }
+
+  // SEARCH FILTER
   if (req.query.search) {
-    const term = escapeRegex(String(req.query.search).trim().slice(0, 80));
+    const term = escapeRegex(
+      String(req.query.search).trim().slice(0, 80)
+    );
 
-    const userMatches = await User.find({
-      role: "student",
-      $or: [
-        { name: { $regex: term, $options: "i" } },
-        { email: { $regex: term, $options: "i" } },
-        { phone: { $regex: term, $options: "i" } }
-      ]
-    }).select("_id");
+    if (term) {
+      const userMatches = await User.find({
+        role: "student",
+        $or: [
+          { name: { $regex: term, $options: "i" } },
+          { email: { $regex: term, $options: "i" } },
+          { phone: { $regex: term, $options: "i" } }
+        ]
+      }).select("_id");
 
-    filter.$or = [
-      { admissionNumber: { $regex: term, $options: "i" } },
-      { user: { $in: userMatches.map((user) => user._id) } }
-    ];
+      filter.$or = [
+        {
+          admissionNumber: {
+            $regex: term,
+            $options: "i"
+          }
+        },
+        {
+          user: {
+            $in: userMatches.map(user => user._id)
+          }
+        }
+      ];
+    }
   }
 
   const [students, total] = await Promise.all([
     Student.find(filter)
       .populate("user", "name email phone status")
       .populate("parent", "name email phone")
+      .populate(
+        "batch",
+        "className batchName section academicYear status"
+      )
       .sort({ createdAt: -1 })
       .skip((page - 1) * limit)
       .limit(limit),
@@ -63,15 +286,26 @@ export const getStudents = asyncHandler(async (req, res) => {
 // GET SINGLE STUDENT
 export const getStudentById = asyncHandler(async (req, res) => {
   if (!mongoose.isValidObjectId(req.params.id)) {
-    return res.status(400).json({ message: "Invalid student ID." });
+    return res.status(400).json({
+      message: "Invalid student ID."
+    });
   }
 
   const student = await Student.findById(req.params.id)
-    .populate("user", "name email phone status createdAt lastLoginAt")
-    .populate("parent", "name email phone");
+    .populate(
+      "user",
+      "name email phone status createdAt lastLoginAt"
+    )
+    .populate("parent", "name email phone")
+    .populate(
+      "batch",
+      "className batchName section academicYear status"
+    );
 
   if (!student) {
-    return res.status(404).json({ message: "Student not found." });
+    return res.status(404).json({
+      message: "Student not found."
+    });
   }
 
   res.json({ student });
@@ -80,13 +314,17 @@ export const getStudentById = asyncHandler(async (req, res) => {
 // UPDATE STUDENT
 export const updateStudent = asyncHandler(async (req, res) => {
   if (!mongoose.isValidObjectId(req.params.id)) {
-    return res.status(400).json({ message: "Invalid student ID." });
+    return res.status(400).json({
+      message: "Invalid student ID."
+    });
   }
 
   const student = await Student.findById(req.params.id);
 
   if (!student) {
-    return res.status(404).json({ message: "Student not found." });
+    return res.status(404).json({
+      message: "Student not found."
+    });
   }
 
   const { name, email, phone } = req.body;
@@ -99,11 +337,25 @@ export const updateStudent = asyncHandler(async (req, res) => {
     });
   }
 
-  if (name !== undefined) user.name = name.trim();
-  if (phone !== undefined) user.phone = phone;
+  // UPDATE USER DETAILS
+  if (name !== undefined) {
+    const normalizedName = String(name).trim();
+
+    if (normalizedName.length < 2) {
+      return res.status(400).json({
+        message: "Student name must contain at least 2 characters."
+      });
+    }
+
+    user.name = normalizedName;
+  }
+
+  if (phone !== undefined) {
+    user.phone = phone;
+  }
 
   if (email !== undefined) {
-    const normalizedEmail = email.toLowerCase().trim();
+    const normalizedEmail = String(email).toLowerCase().trim();
 
     const exists = await User.exists({
       email: normalizedEmail,
@@ -119,6 +371,7 @@ export const updateStudent = asyncHandler(async (req, res) => {
     user.email = normalizedEmail;
   }
 
+  // UPDATE STUDENT ACADEMIC AND PERSONAL DETAILS
   const studentFields = [
     "dateOfBirth",
     "gender",
@@ -134,16 +387,50 @@ export const updateStudent = asyncHandler(async (req, res) => {
     "remarks"
   ];
 
-  studentFields.forEach((field) => {
+  studentFields.forEach(field => {
     if (req.body[field] !== undefined) {
       student[field] = req.body[field];
     }
   });
 
+  // BATCH ASSIGNMENT / CHANGE / REMOVAL
+  const batchId =
+    req.body.batchId !== undefined
+      ? req.body.batchId
+      : student.batch;
+
+  const assignment = await validateBatchAssignment({
+    batchId,
+    className: student.className,
+    section: student.section,
+    academicYear: student.academicYear
+  });
+
+  if (assignment.error) {
+    return res.status(400).json({
+      message: assignment.error
+    });
+  }
+
+  student.batch = assignment.batch;
+
   await user.save();
   await student.save();
 
-  await student.populate("user", "name email phone status");
+  await student.populate([
+    {
+      path: "user",
+      select: "name email phone status"
+    },
+    {
+      path: "parent",
+      select: "name email phone"
+    },
+    {
+      path: "batch",
+      select: "className batchName section academicYear status"
+    }
+  ]);
 
   res.json({
     message: "Student details updated successfully.",
@@ -154,13 +441,30 @@ export const updateStudent = asyncHandler(async (req, res) => {
 // CHANGE ENROLLMENT STATUS
 export const updateStudentStatus = asyncHandler(async (req, res) => {
   if (!mongoose.isValidObjectId(req.params.id)) {
-    return res.status(400).json({ message: "Invalid student ID." });
+    return res.status(400).json({
+      message: "Invalid student ID."
+    });
   }
 
   const student = await Student.findById(req.params.id);
 
   if (!student) {
-    return res.status(404).json({ message: "Student not found." });
+    return res.status(404).json({
+      message: "Student not found."
+    });
+  }
+
+  const allowedStatuses = [
+    "active",
+    "completed",
+    "transferred",
+    "withdrawn"
+  ];
+
+  if (!allowedStatuses.includes(req.body.enrollmentStatus)) {
+    return res.status(400).json({
+      message: "Invalid enrollment status."
+    });
   }
 
   student.enrollmentStatus = req.body.enrollmentStatus;
@@ -176,13 +480,17 @@ export const updateStudentStatus = asyncHandler(async (req, res) => {
 // LINK STUDENT WITH PARENT
 export const linkStudentParent = asyncHandler(async (req, res) => {
   if (!mongoose.isValidObjectId(req.params.id)) {
-    return res.status(400).json({ message: "Invalid student ID." });
+    return res.status(400).json({
+      message: "Invalid student ID."
+    });
   }
 
   const student = await Student.findById(req.params.id);
 
   if (!student) {
-    return res.status(404).json({ message: "Student not found." });
+    return res.status(404).json({
+      message: "Student not found."
+    });
   }
 
   const parent = await User.findOne({
@@ -200,6 +508,7 @@ export const linkStudentParent = asyncHandler(async (req, res) => {
   student.parent = parent._id;
 
   await student.save();
+
   await student.populate("parent", "name email phone");
 
   res.json({

@@ -1,4 +1,3 @@
-
 import { Navigate, Route, Routes } from "react-router-dom";
 
 import Home from "./pages/public/Home";
@@ -20,6 +19,8 @@ import Profile from "./pages/portal/Profile";
 import ModulePage from "./pages/portal/ModulePage";
 import UserManagement from "./pages/portal/UserManagement";
 import StudentManagement from "./pages/portal/StudentManagement";
+import TeacherManagement from "./pages/portal/TeacherManagement";
+import ClassBatchManagement from "./pages/portal/ClassBatchManagement";
 
 const portals = [
   {
@@ -109,7 +110,21 @@ export default function App() {
             {role === "super_admin" && (
               <>
                 <Route path="users" element={<UserManagement />} />
-                <Route path="students" element={<StudentManagement />} />
+
+                <Route
+                  path="students"
+                  element={<StudentManagement />}
+                />
+
+                <Route
+                  path="teachers"
+                  element={<TeacherManagement />}
+                />
+
+                <Route
+                  path="courses"
+                  element={<ClassBatchManagement />}
+                />
               </>
             )}
 

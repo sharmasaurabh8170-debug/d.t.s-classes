@@ -1,3 +1,4 @@
+
 import { Router } from "express";
 import { z } from "zod";
 
@@ -48,6 +49,16 @@ const studentFieldsSchema = z.object({
 
   section: z.string().trim().max(20).optional(),
   academicYear: z.string().trim().min(4).max(20).optional(),
+
+  // Batch assignment: accepts a MongoDB ObjectId or null.
+  batchId: z.union([
+    z.string().regex(
+      /^[0-9a-fA-F]{24}$/,
+      "Invalid batch ID."
+    ),
+    z.null()
+  ]).optional(),
+
   address: z.string().trim().max(300).optional(),
   city: z.string().trim().max(100).optional(),
   guardianName: z.string().trim().max(100).optional(),
@@ -86,7 +97,7 @@ router.use(allowRoles("super_admin"));
 router.get("/", getStudents);
 router.get("/:id", getStudentById);
 
-// Update student details.
+// Update student details and batch assignment.
 router.patch("/:id", validate(updateStudentSchema), updateStudent);
 
 // Change enrollment status.

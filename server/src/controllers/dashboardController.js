@@ -1,5 +1,7 @@
+
 import User from "../models/User.js";
 import Student from "../models/Student.js";
+import Teacher from "../models/Teacher.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 
 const dateLabel = (value) => value
@@ -19,6 +21,7 @@ const stat = (label, value, note) => ({
 export const getDashboardSummary = asyncHandler(async (req, res) => {
   const user = req.user;
   let stats = [];
+  let teacherBatches = [];
 
   // SUPER ADMIN DASHBOARD
   if (user.role === "super_admin") {
@@ -123,21 +126,69 @@ export const getDashboardSummary = asyncHandler(async (req, res) => {
 
   // TEACHER DASHBOARD
   else if (user.role === "teacher") {
+    const teacher = await Teacher.findOne({
+      user: user._id
+    }).populate(
+      "assignments.batch",
+      "className batchName section academicYear subjects status"
+    );
+
+    const assignments = teacher?.assignments || [];
+
+    // Remove missing or deleted batches.
+    teacherBatches = assignments
+      .filter(assignment => assignment.batch)
+      .map(assignment => ({
+        id: assignment.batch._id.toString(),
+        className: assignment.batch.className,
+        batchName: assignment.batch.batchName,
+        section: assignment.batch.section || "",
+        academicYear: assignment.batch.academicYear,
+        subjects: assignment.subjects || [],
+        status: assignment.batch.status
+      }));
+
+    // Count active students in the teacher's assigned batches.
+    const batchIds = teacherBatches.map(batch => batch.id);
+
+    let totalStudents = 0;
+
+    if (batchIds.length > 0) {
+      totalStudents = await Student.countDocuments({
+        batch: { $in: batchIds },
+        enrollmentStatus: "active"
+      });
+    }
+
     stats = [
-      stat("Account Status",
+      stat(
+        "Assigned batches",
+        teacherBatches.length,
+        "Batches assigned to your account"
+      ),
+
+      stat(
+        "Students",
+        totalStudents,
+        "Active students in your assigned batches"
+      ),
+
+      stat(
+        "Account Status",
         user.status === "active" ? "Active" : user.status,
-        "Your teacher account status"),
+        "Your teacher account status"
+      ),
 
-      stat("Teacher Portal", "Active",
-        "Your assigned teaching portal"),
-
-      stat("Member Since", dateLabel(user.createdAt),
-        "Your account creation date"),
-
-      stat("Last Sign-in", dateLabel(user.lastLoginAt),
-        "Your most recent recorded login")
+      stat(
+        "Member Since",
+        dateLabel(user.createdAt),
+        "Your account creation date"
+      )
     ];
   }
 
-  res.json({ stats });
+  res.json({
+    stats,
+    teacherBatches
+  });
 });

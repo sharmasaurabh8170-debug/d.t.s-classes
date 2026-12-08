@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 
@@ -29,6 +28,7 @@ const navigation = {
     ["dashboard", "Overview", LayoutDashboard],
     ["users", "People & accounts", ShieldCheck],
     ["students", "Students", Users],
+    ["teachers", "Teacher management", GraduationCap],
     ["courses", "Courses & batches", GraduationCap],
     ["attendance", "Attendance", CalendarCheck],
     ["homework", "Academics", BookOpen],

@@ -1,3 +1,4 @@
+
 import mongoose from "mongoose";
 
 const studentSchema = new mongoose.Schema(
@@ -46,6 +47,14 @@ const studentSchema = new mongoose.Schema(
         "Class 12",
         "CUET"
       ]
+    },
+
+    // Actual batch assigned to the student
+    batch: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "ClassBatch",
+      default: null,
+      index: true
     },
 
     section: {
@@ -109,6 +118,12 @@ const studentSchema = new mongoose.Schema(
     timestamps: true
   }
 );
+
+// Useful for batch-wise student queries
+studentSchema.index({
+  batch: 1,
+  enrollmentStatus: 1
+});
 
 const Student = mongoose.model("Student", studentSchema);
 
