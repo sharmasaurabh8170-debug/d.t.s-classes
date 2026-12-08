@@ -1,4 +1,4 @@
-# D.T.S Classes — Phase 1 + Phase 2, Spatial UI refresh
+# D.T.S Classes !!
 
 This is the existing React + Vite / Express + MongoDB project, updated in place rather than replaced with a new application.
 
