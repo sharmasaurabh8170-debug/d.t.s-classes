@@ -1,0 +1,177 @@
+
+/* D.T.S Classes — Spatial UI layer
+   Sky blue + white + deep navy brand palette. Kept separate for easy editing. */
+:root {
+  --spatial-glass: rgba(255, 255, 255, 0.72);
+  --spatial-glass-strong: rgba(255, 255, 255, 0.88);
+  --spatial-line: rgba(56, 189, 248, 0.22);
+  --spatial-shadow: 0 24px 70px rgba(15, 39, 71, 0.10);
+  --spatial-shadow-soft: 0 12px 34px rgba(15, 39, 71, 0.07);
+}
+html { background: #f0f9ff; }
+body {
+  background:
+    radial-gradient(ellipse at 8% 4%, rgba(56,189,248,.13), transparent 34rem),
+    radial-gradient(ellipse at 94% 18%, rgba(14,165,233,.10), transparent 30rem),
+    linear-gradient(135deg, #f8fcff 0%, #f0f9ff 52%, #ffffff 100%);
+}
+.public-nav {
+  position: relative;
+  z-index: 5;
+  margin-top: 12px;
+  padding-inline: 22px;
+  border: 1px solid rgba(255,255,255,.82);
+  border-radius: 20px;
+  background: var(--spatial-glass);
+  box-shadow: var(--spatial-shadow-soft);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+.hero {
+  margin: 14px 14px 0;
+  border: 1px solid rgba(255,255,255,.88);
+  border-radius: 34px;
+  background:
+    radial-gradient(circle at 82% 18%, rgba(56,189,248,.22), transparent 20rem),
+    linear-gradient(125deg, #f0f9ff 0%, #e0f2fe 48%, #ffffff 100%);
+  box-shadow: var(--spatial-shadow);
+}
+.hero:before, .hero:after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.hero:before {
+  width: 360px; height: 360px; right: 2%; top: 5%;
+  border: 1px solid rgba(14,165,233,.16);
+  box-shadow: 0 0 0 28px rgba(255,255,255,.20), 0 0 0 58px rgba(56,189,248,.05);
+}
+.hero:after {
+  width: 180px; height: 180px; left: 42%; bottom: -100px;
+  background: rgba(56,189,248,.12); filter: blur(28px);
+}
+.visual-card {
+  border: 1px solid rgba(255,255,255,.9);
+  background: linear-gradient(145deg, rgba(255,255,255,.92), rgba(224,242,254,.74));
+  box-shadow: 0 35px 90px rgba(15,39,71,.16), inset 0 1px 0 rgba(255,255,255,.95);
+  backdrop-filter: blur(18px);
+}
+.floating-note, .feature-card, .contact-card, .stat-card, .portal-placeholder, .page-card {
+  border: 1px solid rgba(255,255,255,.92);
+  background: var(--spatial-glass-strong);
+  box-shadow: var(--spatial-shadow-soft);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+}
+.feature-card:hover, .stat-card:hover, .portal-placeholder:hover {
+  transform: translateY(-4px);
+  border-color: var(--spatial-line);
+  box-shadow: var(--spatial-shadow);
+}
+.why-section {
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(56,189,248,.11), transparent 34rem),
+    rgba(240,249,255,.72);
+}
+.course-banner {
+  border: 1px solid rgba(255,255,255,.16);
+  box-shadow: 0 24px 65px rgba(15,39,71,.18);
+}
+.auth-page {
+  background:
+    radial-gradient(ellipse at 90% 10%, rgba(56,189,248,.12), transparent 28rem),
+    #f8fcff;
+}
+.auth-aside {
+  border-radius: 0 30px 30px 0;
+  background:
+    radial-gradient(circle at 85% 20%, rgba(56,189,248,.28), transparent 18rem),
+    linear-gradient(145deg, #0f2747, #164b76);
+}
+.auth-card {
+  padding: 34px;
+  border: 1px solid rgba(255,255,255,.9);
+  border-radius: 26px;
+  background: rgba(255,255,255,.78);
+  box-shadow: var(--spatial-shadow);
+  backdrop-filter: blur(18px);
+}
+.auth-card input {
+  border-color: rgba(14,165,233,.18);
+  background: rgba(255,255,255,.82);
+  border-radius: 12px;
+}
+.button { border-radius: 13px; }
+.button-primary {
+  background: linear-gradient(135deg, #38bdf8, #0ea5e9);
+  box-shadow: 0 10px 24px rgba(14,165,233,.24);
+}
+.button-primary:hover {
+  background: linear-gradient(135deg, #0ea5e9, #0284c7);
+  box-shadow: 0 14px 30px rgba(14,165,233,.30);
+}
+.portal-shell {
+  background:
+    radial-gradient(ellipse at 75% 0%, rgba(56,189,248,.12), transparent 32rem),
+    linear-gradient(135deg, #f0f9ff, #f8fcff 58%, #fff);
+}
+.portal-sidebar {
+  background: rgba(255,255,255,.78);
+  border-right: 1px solid rgba(255,255,255,.95);
+  box-shadow: 12px 0 50px rgba(15,39,71,.045);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+}
+.portal-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: rgba(255,255,255,.76);
+  border-bottom: 1px solid rgba(255,255,255,.9);
+  box-shadow: 0 8px 30px rgba(15,39,71,.035);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+}
+.side-link { border-radius: 12px; }
+.side-link.active {
+  color: #075985;
+  background: linear-gradient(110deg, rgba(224,242,254,.98), rgba(186,230,253,.55));
+  box-shadow: inset 0 0 0 1px rgba(56,189,248,.12);
+}
+.welcome-panel {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,.22);
+  border-radius: 22px;
+  background:
+    radial-gradient(circle at 90% 10%, rgba(56,189,248,.28), transparent 16rem),
+    linear-gradient(115deg, #0f2747, #164b76);
+  box-shadow: 0 22px 55px rgba(15,39,71,.17);
+}
+.welcome-panel:after {
+  content: "";
+  position: absolute;
+  width: 210px; height: 210px; right: 6%; top: -130px;
+  border: 1px solid rgba(255,255,255,.16); border-radius: 50%;
+  box-shadow: 0 0 0 24px rgba(255,255,255,.035), 0 0 0 48px rgba(255,255,255,.025);
+}
+.stat-card { border-radius: 18px; }
+.stat-icon, .placeholder-icon { border-radius: 13px; }
+.avatar {
+  background: linear-gradient(145deg, #e0f2fe, #bae6fd);
+  box-shadow: inset 0 0 0 1px rgba(14,165,233,.12);
+}
+@media (max-width: 680px) {
+  .public-nav { margin-top: 7px; padding-inline: 12px; border-radius: 15px; }
+  .hero { margin: 8px 7px 0; border-radius: 24px; }
+  .auth-card { padding: 26px 21px; }
+  .auth-aside { border-radius: 0; }
+  .portal-topbar { position: sticky; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}
+/* Brand mark uses the official Saraswati artwork. */
+.brand{gap:11px}.brand-logo{display:block;width:48px;height:48px;object-fit:contain;border-radius:50%;background:#fff;box-shadow:0 4px 18px rgba(0,0,0,.12)}.brand-copy{display:block}.brand-compact .brand-logo{width:38px;height:38px}
