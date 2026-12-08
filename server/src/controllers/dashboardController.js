@@ -1,33 +1,141 @@
 import User from "../models/User.js";
+import Student from "../models/Student.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 
 const dateLabel = (value) => value
-  ? new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric" }).format(value)
+  ? new Intl.DateTimeFormat("en-IN", {
+      day: "numeric",
+      month: "short",
+      year: "numeric"
+    }).format(value)
   : "Not recorded";
+
+const stat = (label, value, note) => ({
+  label,
+  value: String(value),
+  note
+});
 
 export const getDashboardSummary = asyncHandler(async (req, res) => {
   const user = req.user;
-  let stats;
+  let stats = [];
 
+  // SUPER ADMIN DASHBOARD
   if (user.role === "super_admin") {
-    const [students, teachers, parents, activeAccounts] = await Promise.all([
-      User.countDocuments({ role: "student" }),
+    const [
+      students,
+      teachers,
+      parents,
+      activeAccounts
+    ] = await Promise.all([
+      Student.countDocuments(),
       User.countDocuments({ role: "teacher" }),
       User.countDocuments({ role: "parent" }),
-      User.countDocuments({ status: "active" }),
+      User.countDocuments({ status: "active" })
     ]);
+
     stats = [
-      { label: "Students", value: students.toLocaleString("en-IN"), note: "Student accounts in the institute" },
-      { label: "Teachers", value: teachers.toLocaleString("en-IN"), note: "Teacher accounts in the institute" },
-      { label: "Parents", value: parents.toLocaleString("en-IN"), note: "Parent accounts in the institute" },
-      { label: "Active accounts", value: activeAccounts.toLocaleString("en-IN"), note: "Accounts currently marked active" },
+      stat("Students", students.toLocaleString("en-IN"),
+        "Registered student records"),
+
+      stat("Teachers", teachers.toLocaleString("en-IN"),
+        "Teacher accounts in the institute"),
+
+      stat("Parents", parents.toLocaleString("en-IN"),
+        "Parent accounts in the institute"),
+
+      stat("Active Accounts", activeAccounts.toLocaleString("en-IN"),
+        "Accounts currently active")
     ];
-  } else {
+  }
+
+  // STUDENT DASHBOARD
+  else if (user.role === "student") {
+    const student = await Student.findOne({
+      user: user._id
+    }).select(
+      "admissionNumber className section academicYear enrollmentStatus admissionDate"
+    );
+
+    if (student) {
+      stats = [
+        stat("Admission Number", student.admissionNumber,
+          "Your institute admission ID"),
+
+        stat(
+          "Class",
+          `${student.className}${student.section ? ` - ${student.section}` : ""}`,
+          "Your current class and section"
+        ),
+
+        stat("Academic Year", student.academicYear,
+          "Your registered academic session"),
+
+        stat("Enrollment Status", student.enrollmentStatus,
+          "Your current enrollment status")
+      ];
+    } else {
+      stats = [
+        stat("Profile", "Not found",
+          "Your student profile has not been created yet"),
+
+        stat("Account Status", "Active",
+          "Your login account is active"),
+
+        stat("Member Since", dateLabel(user.createdAt),
+          "Your registration date"),
+
+        stat("Portal", "Student",
+          "Your assigned portal")
+      ];
+    }
+  }
+
+  // PARENT DASHBOARD
+  else if (user.role === "parent") {
+    const children = await Student.find({
+      parent: user._id
+    }).select(
+      "admissionNumber className section academicYear enrollmentStatus"
+    );
+
+    const classNames = [
+      ...new Set(children.map(child => child.className))
+    ];
+
     stats = [
-      { label: "Account status", value: user.status === "active" ? "Active" : user.status, note: "Current account access status" },
-      { label: "Portal", value: user.role.replaceAll("_", " "), note: "Your assigned portal" },
-      { label: "Member since", value: dateLabel(user.createdAt), note: "Date your account was created" },
-      { label: "Last sign-in", value: dateLabel(user.lastLoginAt), note: "Most recent recorded login" },
+      stat("Linked Children", children.length,
+        "Students connected to your parent account"),
+
+      stat("Classes", classNames.length
+        ? classNames.join(", ")
+        : "Not available",
+        "Classes of your linked children"),
+
+      stat("Account Status",
+        user.status === "active" ? "Active" : user.status,
+        "Your parent portal access"),
+
+      stat("Member Since", dateLabel(user.createdAt),
+        "Your account creation date")
+    ];
+  }
+
+  // TEACHER DASHBOARD
+  else if (user.role === "teacher") {
+    stats = [
+      stat("Account Status",
+        user.status === "active" ? "Active" : user.status,
+        "Your teacher account status"),
+
+      stat("Teacher Portal", "Active",
+        "Your assigned teaching portal"),
+
+      stat("Member Since", dateLabel(user.createdAt),
+        "Your account creation date"),
+
+      stat("Last Sign-in", dateLabel(user.lastLoginAt),
+        "Your most recent recorded login")
     ];
   }
 

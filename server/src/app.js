@@ -1,4 +1,6 @@
 
+
+import studentRoutes from "./routes/studentRoutes.js";
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
@@ -31,7 +33,10 @@ app.use("/api/v1/auth", rateLimit({
 }));
 app.use("/api/v1/health", healthRoutes);
 app.use("/api/v1/auth", authRoutes);
+
 app.use("/api/v1/users", userManagementRoutes);
+app.use("/api/v1/students", studentRoutes);
+
 app.use("/api/v1/dashboard", dashboardRoutes);
 app.use(notFound);
 app.use(errorHandler);

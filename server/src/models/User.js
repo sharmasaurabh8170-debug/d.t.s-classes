@@ -5,16 +5,16 @@ const refreshTokenSchema = new mongoose.Schema(
   {
     tokenHash: {
       type: String,
-      required: true,
+      required: true
     },
     expiresAt: {
       type: Date,
-      required: true,
+      required: true
     },
     createdAt: {
       type: Date,
-      default: Date.now,
-    },
+      default: Date.now
+    }
   },
   { _id: false }
 );
@@ -25,7 +25,7 @@ const userSchema = new mongoose.Schema(
       type: String,
       required: true,
       trim: true,
-      maxlength: 100,
+      maxlength: 100
     },
 
     email: {
@@ -33,47 +33,61 @@ const userSchema = new mongoose.Schema(
       required: true,
       unique: true,
       lowercase: true,
-      trim: true,
+      trim: true
     },
 
     phone: {
       type: String,
       trim: true,
-      maxlength: 20,
+      maxlength: 20
     },
 
     passwordHash: {
       type: String,
-      required: true,
-      select: false,
+      required: function () {
+        return this.status !== "pending";
+      },
+      select: false
     },
 
     role: {
       type: String,
       enum: ["super_admin", "teacher", "student", "parent"],
-      default: "student",
+      default: "student"
     },
 
     status: {
       type: String,
-      enum: ["active", "inactive", "suspended"],
-      default: "active",
+      enum: ["active", "inactive", "suspended", "pending"],
+      default: "active"
+    },
+
+    // Hashed one-time student activation code.
+    activationCodeHash: {
+      type: String,
+      default: undefined,
+      select: false
+    },
+
+    // Activation code expiration.
+    activationCodeExpiresAt: {
+      type: Date,
+      default: undefined,
+      select: false
     },
 
     refreshTokens: {
       type: [refreshTokenSchema],
       default: [],
-      select: false,
+      select: false
     },
 
-    lastLoginAt: Date,
+    lastLoginAt: Date
   },
   {
-    timestamps: true,
+    timestamps: true
   }
 );
-
-// Email uniqueness is enforced by unique: true above.
 
 const User = mongoose.model("User", userSchema);
 
