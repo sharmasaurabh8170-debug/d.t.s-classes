@@ -1,4 +1,3 @@
-
 import mongoose from "mongoose";
 
 import ClassBatch from "../models/ClassBatch.js";
@@ -17,7 +16,35 @@ const validClasses = [
 const escapeRegex = (value) =>
   value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
+// ==========================================
+// GET ACTIVE BATCHES FOR PUBLIC WEBSITE
+// ==========================================
+
+export const getPublicClassBatches = asyncHandler(async (req, res) => {
+  const batches = await ClassBatch.find({
+    status: "active"
+  })
+    .select(
+      "className batchName section academicYear subjects description capacity startDate endDate"
+    )
+    .sort({
+      className: 1,
+      batchName: 1
+    })
+    .lean();
+
+  res.json({
+    success: true,
+    count: batches.length,
+    batches
+  });
+});
+
+// ==========================================
 // GET ALL CLASSES AND BATCHES
+// SUPER ADMIN
+// ==========================================
+
 export const getClassBatches = asyncHandler(async (req, res) => {
   const { className, academicYear, status, search } = req.query;
 
@@ -43,7 +70,7 @@ export const getClassBatches = asyncHandler(async (req, res) => {
 
   const batchIds = batches.map((batch) => batch._id);
 
-  // Count students by their actual batch assignment.
+  // Count active students assigned to each batch.
   const studentCounts = batchIds.length
     ? await Student.aggregate([
         {
@@ -80,7 +107,11 @@ export const getClassBatches = asyncHandler(async (req, res) => {
   });
 });
 
+// ==========================================
 // GET ONE BATCH AND ITS STUDENTS
+// SUPER ADMIN
+// ==========================================
+
 export const getClassBatchById = asyncHandler(async (req, res) => {
   const { id } = req.params;
 
@@ -126,7 +157,11 @@ export const getClassBatchById = asyncHandler(async (req, res) => {
   });
 });
 
+// ==========================================
 // CREATE BATCH
+// SUPER ADMIN
+// ==========================================
+
 export const createClassBatch = asyncHandler(async (req, res) => {
   const {
     className,
@@ -196,7 +231,11 @@ export const createClassBatch = asyncHandler(async (req, res) => {
   });
 });
 
+// ==========================================
 // UPDATE BATCH
+// SUPER ADMIN
+// ==========================================
+
 export const updateClassBatch = asyncHandler(async (req, res) => {
   const { id } = req.params;
 
@@ -245,7 +284,10 @@ export const updateClassBatch = asyncHandler(async (req, res) => {
 
   if (
     updates.batchName !== undefined &&
-    (typeof updates.batchName !== "string" || !updates.batchName.trim())
+    (
+      typeof updates.batchName !== "string" ||
+      !updates.batchName.trim()
+    )
   ) {
     return res.status(400).json({
       message: "Batch name cannot be empty."
@@ -273,7 +315,10 @@ export const updateClassBatch = asyncHandler(async (req, res) => {
     updates.academicYear = updates.academicYear.trim();
   }
 
-  if (updates.subjects !== undefined && !Array.isArray(updates.subjects)) {
+  if (
+    updates.subjects !== undefined &&
+    !Array.isArray(updates.subjects)
+  ) {
     return res.status(400).json({
       message: "Subjects must be provided as a list."
     });
@@ -281,8 +326,10 @@ export const updateClassBatch = asyncHandler(async (req, res) => {
 
   if (
     updates.capacity !== undefined &&
-    (!Number.isInteger(Number(updates.capacity)) ||
-      Number(updates.capacity) < 1)
+    (
+      !Number.isInteger(Number(updates.capacity)) ||
+      Number(updates.capacity) < 1
+    )
   ) {
     return res.status(400).json({
       message: "Batch capacity must be a positive whole number."
@@ -306,8 +353,12 @@ export const updateClassBatch = asyncHandler(async (req, res) => {
     batch: batch._id
   });
 
-  // Do not change the batch identity while students are assigned.
-  const identityFields = ["className", "section", "academicYear"];
+  // Do not change batch identity while students are assigned.
+  const identityFields = [
+    "className",
+    "section",
+    "academicYear"
+  ];
 
   const identityChanged = identityFields.some(
     (field) =>
@@ -342,7 +393,11 @@ export const updateClassBatch = asyncHandler(async (req, res) => {
   });
 });
 
+// ==========================================
 // ACTIVATE / DEACTIVATE BATCH
+// SUPER ADMIN
+// ==========================================
+
 export const updateClassBatchStatus = asyncHandler(async (req, res) => {
   const { id } = req.params;
   const { status } = req.body;
@@ -373,12 +428,18 @@ export const updateClassBatchStatus = asyncHandler(async (req, res) => {
 
   res.json({
     success: true,
-    message: `Batch ${status === "active" ? "activated" : "deactivated"} successfully.`,
+    message: `Batch ${
+      status === "active" ? "activated" : "deactivated"
+    } successfully.`,
     batch
   });
 });
 
+// ==========================================
 // DELETE BATCH
+// SUPER ADMIN
+// ==========================================
+
 export const deleteClassBatch = asyncHandler(async (req, res) => {
   const { id } = req.params;
 

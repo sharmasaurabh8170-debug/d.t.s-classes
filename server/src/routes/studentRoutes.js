@@ -1,4 +1,3 @@
-
 import { Router } from "express";
 import { z } from "zod";
 
@@ -9,6 +8,7 @@ import {
 
 import {
   getStudents,
+  getMyStudents,
   getStudentById,
   updateStudent,
   updateStudentStatus,
@@ -50,7 +50,6 @@ const studentFieldsSchema = z.object({
   section: z.string().trim().max(20).optional(),
   academicYear: z.string().trim().min(4).max(20).optional(),
 
-  // Batch assignment: accepts a MongoDB ObjectId or null.
   batchId: z.union([
     z.string().regex(
       /^[0-9a-fA-F]{24}$/,
@@ -89,21 +88,46 @@ const parentSchema = z.object({
   )
 });
 
-// All student-management routes require authentication.
+// All student routes require authentication.
 router.use(authenticate);
+
+// TEACHER ROUTE
+// Teachers can only view students from their assigned batches.
+router.get(
+  "/my-students",
+  allowRoles("teacher"),
+  getMyStudents
+);
+
+// SUPER ADMIN ROUTES
+// Only Super Admin can access institute-wide student management.
 router.use(allowRoles("super_admin"));
 
-// View and search students.
+// View and search all students.
 router.get("/", getStudents);
+
+// View individual student.
 router.get("/:id", getStudentById);
 
 // Update student details and batch assignment.
-router.patch("/:id", validate(updateStudentSchema), updateStudent);
+router.patch(
+  "/:id",
+  validate(updateStudentSchema),
+  updateStudent
+);
 
 // Change enrollment status.
-router.patch("/:id/status", validate(statusSchema), updateStudentStatus);
+router.patch(
+  "/:id/status",
+  validate(statusSchema),
+  updateStudentStatus
+);
 
 // Link a parent account.
-router.patch("/:id/parent", validate(parentSchema), linkStudentParent);
+router.patch(
+  "/:id/parent",
+  validate(parentSchema),
+  linkStudentParent
+);
 
 export default router;
