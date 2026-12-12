@@ -284,7 +284,6 @@ export default function ClassBatchManagement() {
         <div className="cb-search">
           <Search size={18}/>
           <input
-            placeholder="Search classes or batches..."
             value={search}
             onChange={e => setSearch(e.target.value)}
           />
@@ -469,7 +468,6 @@ export default function ClassBatchManagement() {
                   name="batchName"
                   value={form.batchName}
                   onChange={updateField}
-                  placeholder="e.g. Morning Batch"
                   required
                   maxLength={100}
                 />
@@ -481,7 +479,6 @@ export default function ClassBatchManagement() {
                   name="section"
                   value={form.section}
                   onChange={updateField}
-                  placeholder="e.g. A"
                 />
               </label>
 
@@ -491,7 +488,6 @@ export default function ClassBatchManagement() {
                   name="academicYear"
                   value={form.academicYear}
                   onChange={updateField}
-                  placeholder="2026-2027"
                   required
                 />
               </label>
@@ -514,7 +510,6 @@ export default function ClassBatchManagement() {
                   name="subjects"
                   value={form.subjects}
                   onChange={updateField}
-                  placeholder="English, Maths, Science"
                 />
                 <small>Separate subjects using commas.</small>
               </label>
@@ -546,7 +541,6 @@ export default function ClassBatchManagement() {
                   value={form.description}
                   onChange={updateField}
                   rows="3"
-                  placeholder="Enter batch details..."
                 />
               </label>
 

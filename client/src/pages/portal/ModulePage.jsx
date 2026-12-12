@@ -387,7 +387,6 @@ function MyStudents() {
 
           <input
             type="text"
-            placeholder="Search name or admission number..."
             value={search}
             onChange={event => handleSearch(event.target.value)}
           />

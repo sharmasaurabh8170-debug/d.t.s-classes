@@ -531,7 +531,6 @@ export default function TeacherManagement() {
                 setSearch(e.target.value);
                 setPage(1);
               }}
-              placeholder="Search teacher, email, code or qualification..."
             />
           </div>
 
@@ -858,7 +857,6 @@ export default function TeacherManagement() {
                       value={form.qualification}
                       onChange={handleChange}
                       maxLength={150}
-                      placeholder="e.g. B.Ed, M.Sc, M.A."
                     />
                   </label>
 
@@ -870,7 +868,6 @@ export default function TeacherManagement() {
                       value={form.specialization}
                       onChange={handleChange}
                       maxLength={150}
-                      placeholder="e.g. Mathematics, Physics"
                     />
                   </label>
 

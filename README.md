@@ -50,3 +50,13 @@ This update does not delete MongoDB records. If an old account still has the leg
 - Added a dedicated branded 404 page with links back to the homepage and courses.
 - Updated homepage footer navigation to use valid section targets and real About, Courses, Contact, and Portal routes.
 - The footer copyright year is generated with `new Date().getFullYear()`, so it rolls over automatically each year.
+
+
+## Public contact links
+
+The homepage renders working `tel:` and `mailto:` links only when verified institute contact details are configured. Set these Vite build variables in the frontend deployment environment:
+
+- `VITE_PUBLIC_PHONE` — official institute phone number (include country code, e.g. `+91...`).
+- `VITE_PUBLIC_EMAIL` — official institute email address.
+
+Do not use a personal number or email unless the institute has approved it for public enquiries. Rebuild and redeploy the frontend after changing these values.

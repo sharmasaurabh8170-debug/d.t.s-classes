@@ -109,7 +109,6 @@ export default function Register() {
               maxLength="100"
               value={form.name}
               onChange={handleChange}
-              placeholder="Your full name"
             />
           </label>
 
@@ -121,7 +120,6 @@ export default function Register() {
               required
               value={form.email}
               onChange={handleChange}
-              placeholder="you@example.com"
             />
           </label>
 
@@ -131,7 +129,6 @@ export default function Register() {
               name="phone"
               value={form.phone}
               onChange={handleChange}
-              placeholder="+91"
             />
           </label>
 
@@ -158,7 +155,6 @@ export default function Register() {
               value={form.academicYear}
               onChange={handleChange}
               required
-              placeholder="2026-2027"
             />
           </label>
 
@@ -172,7 +168,6 @@ export default function Register() {
               maxLength="72"
               value={form.password}
               onChange={handleChange}
-              placeholder="At least 8 characters"
             />
           </label>
 

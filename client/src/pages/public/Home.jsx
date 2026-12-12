@@ -104,6 +104,11 @@ const pathways = [
   }
 ];
 
+const institutePhone = (import.meta.env.VITE_PUBLIC_PHONE || "").trim();
+const instituteEmail = (import.meta.env.VITE_PUBLIC_EMAIL || "").trim();
+const phoneHref = institutePhone ? `tel:${institutePhone.replace(/[^+\d]/g, "")}` : "";
+const emailHref = instituteEmail ? `mailto:${instituteEmail}` : "";
+
 const features = [
   "Concept-focused teaching",
   "Regular practice and assessments",
@@ -858,22 +863,19 @@ export default function Home() {
               </p>
 
               <div className="admission-points">
-
-                <span>
-                  <MessageCircle size={17} />
-                  WhatsApp enquiry
-                </span>
-
-                <span>
-                  <Phone size={17} />
-                  Phone support
-                </span>
-
-                <span>
-                  <Mail size={17} />
-                  Email enquiry
-                </span>
-
+                {phoneHref && (
+                  <a href={phoneHref} aria-label={`Call D.T.S Classes at ${institutePhone}`}>
+                    <Phone size={17} /> Call {institutePhone}
+                  </a>
+                )}
+                {emailHref && (
+                  <a href={emailHref} aria-label={`Email D.T.S Classes at ${instituteEmail}`}>
+                    <Mail size={17} /> {instituteEmail}
+                  </a>
+                )}
+                {!phoneHref && !emailHref && (
+                  <span className="contact-pending">Verified phone and email details will appear here.</span>
+                )}
               </div>
 
             </div>
@@ -889,8 +891,8 @@ export default function Home() {
               </h3>
 
               <p>
-                For admission and course information, use the contact section below.
-                Official phone, WhatsApp and email details are not currently available on this website.
+                For admission and course information, contact the institute using the verified details below when available.
+                {!phoneHref && !emailHref ? " Official phone and email details have not yet been configured." : ""}
               </p>
 
               <a
@@ -934,17 +936,11 @@ export default function Home() {
               </h2>
 
               <p>
-                Verified address and contact information are not currently available on this website.
+                {phoneHref || emailHref ? "Contact the institute using the details below." : "Verified address and contact information are not currently available on this website."}
               </p>
-
-              <div className="location-placeholder">
-
-                <MapPin size={18} />
-
-                <span>
-                  Address not published
-                </span>
-
+              <div className="location-contact-links">
+                {phoneHref && <a href={phoneHref}><Phone size={16} /> {institutePhone}</a>}
+                {emailHref && <a href={emailHref}><Mail size={16} /> {instituteEmail}</a>}
               </div>
 
             </div>
@@ -999,11 +995,11 @@ export default function Home() {
 
             <a href="/#admission">Admission enquiry</a>
 
-            <Link to="/contact">Contact us</Link>
-
             <Link to="/login">Portal login</Link>
 
-            <a href="/#contact">Location</a>
+            <a href="/#contact">Contact details</a>
+            {phoneHref && <a href={phoneHref}>Call {institutePhone}</a>}
+            {emailHref && <a href={emailHref}>Email us</a>}
 
           </div>
 

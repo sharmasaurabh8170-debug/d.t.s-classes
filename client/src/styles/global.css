@@ -30,3 +30,70 @@ img,video,canvas,svg{max-width:100%}
 @supports not (overflow:clip){
   html,body,#root{overflow-x:hidden}
 }
+
+
+/* Cross-page mobile layout hardening: public pages, authentication and all portals. */
+html, body, #root { max-width:100%; width:100%; }
+body { overflow-x:hidden; }
+#root, .portal-shell, .portal-main, .portal-content, .public-site, .not-found-page { min-width:0; }
+.container, .portal-content, .portal-topbar, .page-card, .welcome-panel, .simple-page { min-width:0; }
+.brand { min-width:0; max-width:100%; }
+.brand-copy { min-width:0; }
+.brand-copy strong, .brand-copy small { overflow-wrap:anywhere; }
+button, a, input, select, textarea { touch-action:manipulation; }
+img, svg, video, canvas, iframe { max-width:100%; }
+pre, code { max-width:100%; overflow-wrap:anywhere; white-space:pre-wrap; }
+
+@media (max-width: 900px) {
+  .portal-content { padding:24px 20px; }
+  .portal-topbar { padding-inline:20px; }
+  .welcome-panel { gap:18px; }
+  .page-card { overflow-wrap:anywhere; }
+}
+@media (max-width: 680px) {
+  .container { width:calc(100% - 30px); }
+  .public-nav { gap:10px; }
+  .public-nav .brand { gap:7px; }
+  .public-nav .brand-logo { width:34px; height:34px; }
+  .public-nav .brand strong { font-size:13px; }
+  .public-nav .brand small { font-size:7px; letter-spacing:.8px; }
+  .simple-page { padding-block:58px; }
+  .simple-page h1 { font-size:clamp(30px,9vw,40px); letter-spacing:-1.4px; overflow-wrap:anywhere; }
+  .auth-page { min-height:100svh; }
+  .auth-main { min-width:0; width:100%; }
+  .auth-card, .login-card, .register-card { width:100%; max-width:100%; }
+  .portal-sidebar { max-width:min(290px,86vw); }
+  .portal-topbar { min-width:0; gap:9px; padding-inline:13px; }
+  .portal-topbar h1 { min-width:0; font-size:14px; overflow-wrap:anywhere; }
+  .portal-content { width:100%; padding:17px 12px 26px; }
+  .welcome-panel { align-items:flex-start; padding:18px; }
+  .welcome-panel h2 { overflow-wrap:anywhere; }
+  .stat-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .page-card, .portal-placeholder { min-width:0; max-width:100%; }
+  .users-toolbar, .users-heading, .users-modal-actions { min-width:0; }
+  .users-modal { width:min(100%,480px); max-height:calc(100svh - 28px); padding:18px; }
+  .table-wrap, .table-responsive, .users-table-wrap { width:100%; max-width:100%; overflow-x:auto; overscroll-behavior-inline:contain; }
+  table { min-width:620px; }
+  input, select, textarea { min-width:0; max-width:100%; }
+}
+@media (max-width: 390px) {
+  .container { width:calc(100% - 24px); }
+  .portal-topbar { padding-inline:10px; }
+  .portal-content { padding-inline:10px; }
+  .stat-grid { gap:8px; }
+  .stat-card { min-width:0; }
+  .stat-card strong { font-size:19px; }
+}
+
+@media (max-width: 680px) {
+  .student-page-header, .teacher-page-header, .directory-header, .management-header { align-items:stretch; flex-direction:column; gap:13px; }
+  .student-page-header > *, .teacher-page-header > *, .directory-header > * { max-width:100%; }
+  .student-page-header button, .teacher-page-header button { width:100%; }
+  .student-directory-heading, .teacher-directory-heading { min-width:0; overflow-wrap:anywhere; }
+  .student-filters, .teacher-filters, .filter-row { flex-wrap:wrap; }
+  .student-filters > *, .teacher-filters > *, .filter-row > * { min-width:0; max-width:100%; flex:1 1 140px; }
+  .student-form-grid, .teacher-form-grid, .form-grid { grid-template-columns:minmax(0,1fr); }
+  .student-modal, .teacher-modal, .users-modal { width:min(100%,520px); max-height:calc(100svh - 24px); overflow-y:auto; }
+  .module-header, .module-toolbar, .workspace-header { align-items:flex-start; flex-direction:column; }
+  .module-header > *, .module-toolbar > *, .workspace-header > * { max-width:100%; }
+}

@@ -515,7 +515,6 @@ export default function StudentManagement() {
                 setSearch(e.target.value);
                 setPage(1);
               }}
-              placeholder="Search admission number, name or email..."
             />
           </div>
 
@@ -1195,7 +1194,6 @@ export default function StudentManagement() {
                   <input
                     value={parentId}
                     onChange={e => setParentId(e.target.value)}
-                    placeholder="24-character parent ID"
                     maxLength={24}
                   />
                 </label>

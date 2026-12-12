@@ -59,7 +59,7 @@ export default function UserManagement() {
     </div>
     <div className="users-summary"><div className="users-summary-icon"><Users size={19}/></div><div><strong>{users.length}</strong><span>Accounts in current view</span></div><div className="users-summary-note"><ShieldCheck size={15}/> Role restrictions enforced by the server</div></div>
     <div className="users-toolbar">
-      <label className="users-search"><Search size={17}/><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search name, email or phone"/></label>
+      <label className="users-search"><Search size={17}/><input value={query} onChange={(e) => setQuery(e.target.value)}/></label>
       <select value={role} onChange={(e) => setRole(e.target.value)}><option value="">All roles</option>{roles.map((r) => <option key={r} value={r}>{r.replace("_", " ")}</option>)}</select>
       <select value={status} onChange={(e) => setStatus(e.target.value)}><option value="">All statuses</option><option value="active">Active</option><option value="inactive">Inactive</option><option value="suspended">Suspended</option></select>
       <button className="icon-button users-refresh" onClick={loadUsers} aria-label="Refresh"><RefreshCw size={17}/></button>
