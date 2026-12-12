@@ -43,3 +43,10 @@ This update does not delete MongoDB records. If an old account still has the leg
 - Never commit `server/.env`.
 - Do not expose MongoDB credentials or JWT secrets in client files.
 - Keep privileged role assignment restricted to the Super Admin API.
+
+## Public-site polish (December 2026)
+
+- Added route-aware meta descriptions and Open Graph title/description updates.
+- Added a dedicated branded 404 page with links back to the homepage and courses.
+- Updated homepage footer navigation to use valid section targets and real About, Courses, Contact, and Portal routes.
+- The footer copyright year is generated with `new Date().getFullYear()`, so it rolls over automatically each year.
