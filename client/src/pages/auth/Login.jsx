@@ -16,6 +16,7 @@ export default function Login() {
     event.preventDefault(); setError(""); setBusy(true);
     try {
       const user = await login(form);
+      window.dispatchEvent(new CustomEvent("dts:toast", { detail: { type: "success", message: "Signed in successfully. Welcome back!" } }));
       navigate(user.role === "student" ? "/student/dashboard" : `/${user.role.replace("_", "-")}/dashboard`);
     } catch (err) {
       setError(err.response?.data?.message || "Unable to sign in. Please try again.");

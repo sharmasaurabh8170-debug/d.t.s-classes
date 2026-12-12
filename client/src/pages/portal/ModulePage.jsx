@@ -40,22 +40,22 @@ const content = {
   ],
   teachers: [
     "Teachers",
-    "Teaching staff records and assignments will appear here.",
+    "Teacher records are not available in this workspace yet.",
     GraduationCap
   ],
   attendance: [
     "Attendance",
-    "Attendance sessions and daily records will appear here.",
+    "No attendance records are available to display yet.",
     CalendarCheck
   ],
   homework: [
     "Homework & assignments",
-    "Assignments, due dates, submissions and teacher feedback will appear here.",
+    "No homework or assignment records are available to display yet.",
     ClipboardList
   ],
   results: [
     "Examinations & results",
-    "Examination schedules, marks entry and published results will appear here.",
+    "No examination or result records are available to display yet.",
     Award
   ],
   examinations: [
@@ -65,47 +65,47 @@ const content = {
   ],
   fees: [
     "Fees & payments",
-    "Fee plans, student balances, payment records and receipts will appear here.",
+    "No fee or payment records are available to display yet.",
     Wallet
   ],
   timetable: [
     "Timetable",
-    "Class schedules and teacher/student timetables will appear here.",
+    "No timetable has been published yet.",
     Clock3
   ],
   materials: [
     "Study materials",
-    "Learning notes, documents and resources shared by teachers will appear here.",
+    "No study materials have been shared yet.",
     FileText
   ],
   announcements: [
     "Announcements",
-    "Institute notices and role-specific announcements will appear here.",
+    "No announcements are available yet.",
     Bell
   ],
   reports: [
     "Reports",
-    "Academic, attendance and fee reports will appear here.",
+    "No reports are available to display yet.",
     FileText
   ],
   admissions: [
     "Admissions",
-    "Admission enquiries and application records will appear here.",
+    "No admission enquiries are available to display yet.",
     ClipboardList
   ],
   families: [
     "Parent & student links",
-    "Parent accounts and their linked student profiles will appear here.",
+    "No parent and student links are available to display yet.",
     Users
   ],
   children: [
     "Linked children",
-    "Students linked to your parent account will appear here.",
+    "No student profiles are linked to this parent account yet.",
     Users
   ],
   contact: [
     "Contact institute",
-    "Official institute contact details will be displayed here when configured.",
+    "Verified institute contact details are not available in the portal yet.",
     Info
   ]
 };

@@ -816,12 +816,11 @@ export default function Home() {
               </div>
 
               <b>
-                Your hard work deserves the spotlight.
+                No achievements published yet
               </b>
 
               <small>
-                Topper names, photographs and verified results
-                will be published here.
+                Verified student names and results will be shown here when the institute provides them.
               </small>
 
             </div>
@@ -890,9 +889,8 @@ export default function Home() {
               </h3>
 
               <p>
-                Contact details will be published here once
-                the institute's official phone number,
-                WhatsApp number and email are configured.
+                For admission and course information, use the contact section below.
+                Official phone, WhatsApp and email details are not currently available on this website.
               </p>
 
               <a
@@ -904,8 +902,7 @@ export default function Home() {
               </a>
 
               <small>
-                Official phone, WhatsApp and email details will be
-                added here once provided by the institute.
+                Please check back for verified institute contact details.
               </small>
 
             </div>
@@ -937,8 +934,7 @@ export default function Home() {
               </h2>
 
               <p>
-                The institute address, contact number and map
-                will appear here once the official details are added.
+                Verified address and contact information are not currently available on this website.
               </p>
 
               <div className="location-placeholder">
@@ -946,7 +942,7 @@ export default function Home() {
                 <MapPin size={18} />
 
                 <span>
-                  Institute address to be configured
+                  Address not published
                 </span>
 
               </div>
@@ -960,8 +956,7 @@ export default function Home() {
               <b>Location map</b>
 
               <span>
-                Google Maps embed will be connected after
-                the institute location is provided.
+                A map cannot be displayed until the institute's verified address is available.
               </span>
 
             </div>

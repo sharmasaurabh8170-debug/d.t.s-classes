@@ -23,6 +23,7 @@ import UserManagement from "./pages/portal/UserManagement";
 import StudentManagement from "./pages/portal/StudentManagement";
 import TeacherManagement from "./pages/portal/TeacherManagement";
 import ClassBatchManagement from "./pages/portal/ClassBatchManagement";
+import ToastViewport from "./components/feedback/ToastViewport";
 
 const portals = [
   {
@@ -141,6 +142,7 @@ export default function App() {
   return (
     <>
       <PageTitleManager />
+      <ToastViewport />
       <Routes>
       {/* Public pages */}
       <Route path="/" element={<Home />} />
@@ -170,7 +172,7 @@ export default function App() {
         element={
           <InfoPage
             title="Contact D.T.S Classes"
-            description="Official institute contact details and location will be published here once configured."
+            description="For admission and course enquiries, use the enquiry section on our homepage. Institute phone, WhatsApp and address details have not been supplied for publication yet."
           />
         }
       />

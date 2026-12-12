@@ -44,6 +44,7 @@ export default function Register() {
 
     try {
       await register(form);
+      window.dispatchEvent(new CustomEvent("dts:toast", { detail: { type: "success", message: "Your student account has been created successfully." } }));
       navigate("/student/dashboard");
     } catch (err) {
       setError(

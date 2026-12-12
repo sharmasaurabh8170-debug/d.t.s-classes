@@ -45,14 +45,35 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
-// Automatically refresh expired access tokens.
+// Show consistent feedback for successful changes and API failures.
+const isAuthRequest = (url = "") => /\/auth\/(login|register|refresh|logout)/.test(url);
+const notify = (type, message) => {
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent("dts:toast", { detail: { type, message } }));
+  }
+};
+
+// Automatically refresh expired access tokens and report API outcomes.
 api.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    const method = (response.config?.method || "get").toLowerCase();
+    if (["post", "put", "patch", "delete"].includes(method) && !isAuthRequest(response.config?.url)) {
+      notify("success", response.data?.message || "Changes saved successfully.");
+    }
+    return response;
+  },
 
   async (error) => {
     const original = error.config;
 
-    if (!original || error.response?.status !== 401) {
+    if (!original) return Promise.reject(error);
+
+    if (!isAuthRequest(original.url) && error.response?.status !== 401) {
+      const message = error.response?.data?.message || error.message || "Something went wrong. Please try again.";
+      notify("error", message);
+    }
+
+    if (error.response?.status !== 401) {
       return Promise.reject(error);
     }
 
