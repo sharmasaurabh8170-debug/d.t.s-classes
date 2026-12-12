@@ -21,3 +21,12 @@ button,a,input,select,textarea{-webkit-tap-highlight-color:transparent}
 @media(max-width:380px){
  .container{width:calc(100% - 24px)}
 }
+
+/* Prevent accidental page-level horizontal scrolling on all routes. */
+html,body,#root{width:100%;max-width:100%;min-width:320px}
+html,body{overflow-x:clip}
+#root{overflow-x:clip}
+img,video,canvas,svg{max-width:100%}
+@supports not (overflow:clip){
+  html,body,#root{overflow-x:hidden}
+}

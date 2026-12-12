@@ -118,6 +118,17 @@ const features = [
 export default function Home() {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
+  useEffect(() => {
+    if (!mobileNavOpen) return undefined;
+
+    const closeOnEscape = (event) => {
+      if (event.key === "Escape") setMobileNavOpen(false);
+    };
+
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [mobileNavOpen]);
+
   // Dynamic batches from MongoDB
   const [batches, setBatches] = useState([]);
 
@@ -206,6 +217,7 @@ export default function Home() {
               mobileNavOpen ? "Close menu" : "Open menu"
             }
             aria-expanded={mobileNavOpen}
+            aria-controls="dts-mobile-navigation"
             onClick={() => setMobileNavOpen((value) => !value)}
           >
             {mobileNavOpen
@@ -214,7 +226,7 @@ export default function Home() {
             }
           </button>
 
-          <nav className={mobileNavOpen ? "is-open" : ""}>
+          <nav id="dts-mobile-navigation" className={mobileNavOpen ? "is-open" : ""}>
 
             <a
               href="#programs"
@@ -242,6 +254,14 @@ export default function Home() {
               onClick={() => setMobileNavOpen(false)}
             >
               Contact
+            </a>
+
+            <a
+              className="mobile-nav-enquire"
+              href="#admission"
+              onClick={() => setMobileNavOpen(false)}
+            >
+              Enquire now <ArrowRight size={15} />
             </a>
 
           </nav>
@@ -877,15 +897,15 @@ export default function Home() {
 
               <a
                 className="dts-button dts-button-red"
-                href="mailto:?subject=D.T.S%20Classes%20Admission%20Enquiry"
+                href="#contact"
               >
-                Email enquiry
+                View contact information
                 <ArrowRight size={16} />
               </a>
 
               <small>
-                Replace this temporary email action with
-                the official admission email in institute settings.
+                Official phone, WhatsApp and email details will be
+                added here once provided by the institute.
               </small>
 
             </div>
@@ -966,11 +986,15 @@ export default function Home() {
 
             <b>Explore</b>
 
-            <a href="#programs">Programs</a>
+            <a href="/#programs">Programs</a>
 
-            <a href="#approach">Our approach</a>
+            <a href="/#approach">Our approach</a>
 
-            <a href="#achievers">Achievers</a>
+            <a href="/#achievers">Achievers</a>
+
+            <Link to="/about">About us</Link>
+
+            <Link to="/courses">All courses</Link>
 
           </div>
 
@@ -978,11 +1002,13 @@ export default function Home() {
 
             <b>Get in touch</b>
 
-            <a href="#admission">Admission enquiry</a>
+            <a href="/#admission">Admission enquiry</a>
+
+            <Link to="/contact">Contact us</Link>
 
             <Link to="/login">Portal login</Link>
 
-            <a href="#contact">Location</a>
+            <a href="/#contact">Location</a>
 
           </div>
 

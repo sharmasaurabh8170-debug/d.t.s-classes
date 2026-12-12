@@ -1,4 +1,5 @@
-import { Navigate, Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { useEffect } from "react";
 
 import Home from "./pages/public/Home";
 import InfoPage from "./pages/public/InfoPage";
@@ -6,6 +7,7 @@ import InfoPage from "./pages/public/InfoPage";
 import Login from "./pages/auth/Login";
 import Register from "./pages/auth/Register";
 import Unauthorized from "./pages/Unauthorized";
+import NotFound from "./pages/NotFound";
 
 import ProtectedRoute from "./routes/ProtectedRoute";
 import PortalLayout from "./components/PortalLayout";
@@ -49,9 +51,97 @@ const portals = [
   }
 ];
 
+function PageTitleManager() {
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    const path = pathname.replace(/\/+$/, "") || "/";
+    const pageMeta = {
+      "/": {
+        title: "D.T.S Classes | Learn. Grow. Succeed.",
+        description: "D.T.S Classes provides structured academic learning, expert guidance and supportive teaching for Nursery to Class 12, plus CUET preparation. Explore courses and enquire about admission."
+      },
+      "/about": {
+        title: "About Us | D.T.S Classes",
+        description: "Discover the learning approach at D.T.S Classes, focused on strong foundations, academic confidence and student growth from early years through senior school."
+      },
+      "/courses": {
+        title: "Courses & Batches | D.T.S Classes",
+        description: "Explore D.T.S Classes programmes and batches for Nursery, LKG, UKG, Classes 1–12 and CUET preparation. Find a learning pathway that suits your goals."
+      },
+      "/contact": {
+        title: "Contact Us | D.T.S Classes",
+        description: "Get in touch with D.T.S Classes for course information, admission enquiries and details about our academic programmes."
+      },
+      "/login": {
+        title: "Portal Login | D.T.S Classes",
+        description: "Sign in to the D.T.S Classes learning portal to access your role-based academic dashboard and institute services."
+      },
+      "/register": {
+        title: "Create Account | D.T.S Classes",
+        description: "Create your D.T.S Classes student account to begin your learning journey and access available academic services."
+      },
+      "/unauthorized": {
+        title: "Access Restricted | D.T.S Classes",
+        description: "This D.T.S Classes portal page requires a different account role or permission. Return to the home page or sign in with the correct account."
+      }
+    };
+
+    const portalLabels = {
+      "super-admin": "Super Admin",
+      teacher: "Teacher",
+      student: "Student",
+      parent: "Parent"
+    };
+    const moduleLabels = {
+      dashboard: "Dashboard",
+      profile: "My Profile",
+      users: "People & Accounts",
+      students: "Students",
+      teachers: "Teacher Management",
+      courses: "Courses & Batches",
+      attendance: "Attendance",
+      homework: "Homework",
+      results: "Examinations & Results",
+      fees: "Fees & Payments",
+      reports: "Reports",
+      announcements: "Announcements",
+      timetable: "Timetable",
+      materials: "Study Materials"
+    };
+
+    let title = pageMeta[path]?.title;
+    let description = pageMeta[path]?.description;
+    if (!title) {
+      const parts = path.split("/").filter(Boolean);
+      const portal = portalLabels[parts[0]];
+      if (portal) {
+        const module = moduleLabels[parts[1]] || "Learning Portal";
+        title = `${module} | ${portal} Portal | D.T.S Classes`;
+        description = `Access ${module.toLowerCase()} tools and information in the ${portal} portal at D.T.S Classes.`;
+      } else {
+        title = "Page Not Found | D.T.S Classes";
+        description = "The page you requested could not be found on the D.T.S Classes website. Visit the homepage to continue. ";
+      }
+    }
+
+    document.title = title;
+    const descriptionTag = document.querySelector('meta[name="description"]');
+    if (descriptionTag) descriptionTag.setAttribute("content", description || "D.T.S Classes — Learn, Grow and Succeed with structured academic learning and supportive guidance.");
+    const ogTitle = document.querySelector('meta[property="og:title"]');
+    if (ogTitle) ogTitle.setAttribute("content", title);
+    const ogDescription = document.querySelector('meta[property="og:description"]');
+    if (ogDescription) ogDescription.setAttribute("content", description || "D.T.S Classes — Learn, Grow and Succeed.");
+  }, [pathname]);
+
+  return null;
+}
+
 export default function App() {
   return (
-    <Routes>
+    <>
+      <PageTitleManager />
+      <Routes>
       {/* Public pages */}
       <Route path="/" element={<Home />} />
 
@@ -135,15 +225,8 @@ export default function App() {
       ))}
 
       {/* Fallback */}
-      <Route
-        path="*"
-        element={
-          <InfoPage
-            title="Page not found"
-            description="The page you are looking for does not exist."
-          />
-        }
-      />
+      <Route path="*" element={<NotFound />} />
     </Routes>
+    </>
   );
 }
